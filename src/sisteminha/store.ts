@@ -260,7 +260,7 @@ export const F: Record<string, (...a: string[]) => unknown> = {
     ui.busy = true; render();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     ui.busy = false; render();
-    if (error) say("E-mail ou senha errados. Se ainda não tem conta, toque em criar conta.");
+    if (error) say(/confirm/i.test(error.message) ? "Falta confirmar a conta. Abra o e-mail e toque no link." : "E-mail ou senha errados. Se ainda não tem conta, toque em criar conta.");
   },
   async criar() {
     const email = ui.loginMsg.includes("@") ? ui.loginMsg : val("lemail"), password = val("lsenha");
@@ -268,7 +268,7 @@ export const F: Record<string, (...a: string[]) => unknown> = {
     ui.busy = true; render();
     const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
     ui.busy = false;
-    if (error) { render(); return say("Não consegui criar a conta. Talvez este e-mail já tenha conta: toque em entrar."); }
+    if (error) { render(); return say((error as any).code === "weak_password" || /weak|pwned/i.test(error.message) ? "Essa senha é fácil de adivinhar. Escolha outra senha, mais comprida." : "Não consegui criar a conta. Talvez este e-mail já tenha conta: toque em entrar."); }
     if (!data.session) { ui.login = "confirme"; render(); say("Enviamos um e-mail. Toque no link do e-mail para confirmar a conta."); }
     else render();
   },
