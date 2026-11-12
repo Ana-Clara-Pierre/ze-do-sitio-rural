@@ -26,7 +26,10 @@ export default defineConfig({
         filename: "sw.js",
         strategies: "generateSW",
         devOptions: { enabled: false },
+        // O site publicado serve os arquivos de dist/client; o service worker precisa ficar lá.
+        outDir: "dist/client",
         workbox: {
+          globDirectory: "dist/client",
           globPatterns: ["**/*.{js,css,woff2,png,svg,ico,webmanifest}"],
           navigateFallback: null,
           clientsClaim: true,
