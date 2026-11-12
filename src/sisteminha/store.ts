@@ -312,7 +312,7 @@ export const F: Record<string, (...a: string[]) => unknown> = {
     const t = R().tasks().find((x) => x.id === id); if (!t) return; if (t.done) return say("Essa já está feita.");
     const a = act(t.m, t.k)!; if (a.ch || (a.q && a.q.req)) return F.act(t.m, t.k);
     record(t.m, t.k); render(); const p = R().tasks().filter((x) => !x.done).length;
-    say(p ? "Muito bem! " + (p > 1 ? "Faltam " : "Falta ") + p + "." : "Parabéns! Tudo feito hoje!");
+    return say(p ? "Muito bem! " + (p > 1 ? "Faltam " : "Falta ") + p + "." : "Parabéns! Tudo feito hoje!");
   },
   cresceu(id) { const p = S.plant.find((x) => x.id === id); if (!p) return; p.st = Math.min(3, R().stg(p) + 1); save(); festa(); render(); if (p.st === 3) say("Está pronto para colher!"); },
   colherp(id) { const p = S.plant.find((x) => x.id === id); if (p) F.crop(p.m, "colher", p.c); },
@@ -321,7 +321,7 @@ export const F: Record<string, (...a: string[]) => unknown> = {
     const n = now();
     if (id === "p.bomba") record("peixes", "bomba", { x: "ok" }); else if (id === "a.bomba") record("agua", "bomba", { x: "ok" }); else if (id === "p.sed") record("peixes", "sed"); else if (id === "c.rev") record("compost", "revolver"); else if (id === "c.pronto") record("compost", "mover");
     else if (id === "a.nivel") return F.act("agua", "nivel"); else if (id.slice(0, 2) === "f.") return go("comida"); else { S.ack[id] = n; save(); festa(); }
-    render(); say("Marcado como resolvido.");
+    render(); return say("Marcado como resolvido.");
   },
   per(n) { ui.per = +n; render(); },
   fin(tp) { sheet({ type: "fin", tp: tp as "in" | "out" }); },
