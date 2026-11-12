@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type JSX } from "react";
 import { rules } from "../rules";
 import { S, dispatchClick, getVersion, start, subscribe, ui } from "../store";
 import { Navbar } from "./parts";
@@ -14,7 +14,7 @@ export function SisteminhaApp() {
   else if (S.onb < 9) content = <VOnb />;
   else {
     const Rr = rules(S), AL = Rr.alerts(), T = Rr.tasks();
-    const screens: Record<string, () => React.JSX.Element> = {
+    const screens: Record<string, () => JSX.Element> = {
       home: () => <VHome AL={AL} T={T} Rr={Rr} />, dia: () => <VDia T={T} Rr={Rr} />, mod: () => <VMod m={ui.p as string} AL={AL} T={T} Rr={Rr} />,
       comida: () => <VComida Rr={Rr} />, prod: () => <VProd Rr={Rr} />, fin: () => <VFin Rr={Rr} />, painel: () => <VPainel AL={AL} Rr={Rr} />,
       avisos: () => <VAvisos AL={AL} Rr={Rr} />, ze: () => <VZe />, perfil: () => <VPerfil />, tec: () => <VTec />,
