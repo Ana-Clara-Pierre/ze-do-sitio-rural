@@ -1,10 +1,11 @@
+import { Fragment as Frag, type ReactNode } from "react";
 import { ALL_CROPS, A, CH, CROPS, DEST, FEED, FIN, M, MOD_KEYS, NIV, PLANT, RACAO_REF, cropOf } from "../catalog";
 import { rules, money, when, type Alert, type Rules, type Task } from "../rules";
 import { DAY, d0, now, type State } from "../state";
-import { ME, S, SYNC, capsReady, isConta, syncSt, ui } from "../store";
+import { ME, S, SYNC, isConta, syncSt, ui } from "../store";
 import { Dots, Hdr, Logo, Semaforo, Stb, greet } from "./parts";
 
-const Fonte = ({ children }: { children: React.ReactNode }) => <p className="fonte">{children}</p>;
+const Fonte = ({ children }: { children: ReactNode }) => <p className="fonte">{children}</p>;
 
 /* ===================== SÍTIO ===================== */
 export function VHome({ AL, T, Rr }: { AL: Alert[]; T: Task[]; Rr: Rules }) {
@@ -76,7 +77,7 @@ export function VDia({ T, Rr }: { T: Task[]; Rr: Rules }) {
 
 function HistList({ list, nmax, Rr }: { list: State["ev"]; nmax: number; Rr: Rules }) {
   const L = list.slice(-nmax).reverse(); if (!L.length) return <p className="sm">Ainda não tem registro.</p>;
-  return <>{L.map((e) => { const l = Rr.actLabel(e); return <div key={e.id} className="hist"><i>{Array.from(l.e).slice(0, 2).join("")}</i><b>{l.t.split(": ")[1] || l.t}</b><span>{when(e.t)}<br />{e.src === "voz" ? "🎤 voz" : "👆 toque"}</span></div>; })}</>;
+  return <>{L.map((e) => { const l = Rr.actLabel(e); return <div key={e.id} className="hist"><i>{l.e.slice(0, 4)}</i><b>{l.t.split(": ")[1] || l.t}</b><span>{when(e.t)}<br />{e.src === "voz" ? "🎤 voz" : "👆 toque"}</span></div>; })}</>;
 }
 
 /* ===================== MÓDULO ===================== */
@@ -84,7 +85,7 @@ export function VMod({ m, AL, T, Rr }: { m: string; AL: Alert[]; T: Task[]; Rr: 
   const d = M[m], st = Rr.statusOf(m, AL, T), al = AL.filter((a) => a.m === m);
   const msg = ({ peixes: { g: "Peixes parecem bem, pelos registros", p: "Atenção à alimentação", y: "Atenção ao tanque", r: "Possível problema no tanque" } } as Record<string, Record<string, string>>)[m] || { g: "Tudo em dia", p: "Tem tarefa para fazer", y: "Precisa de atenção", r: "Precisa de cuidado" };
   ui.say = d.n + ". " + msg[st] + ". " + (al.length ? al.map((a) => a.t + ". " + a.tip).join(" ") : "") + " Toque na figura do que você fez.";
-  let w: React.ReactNode = null;
+  let w: ReactNode = null;
   if (m === "peixes") {
     const c = Rr.fishN(), pe = Rr.last("peixes", "peso"), dias = S.cfg.fishT ? Math.floor((now() - S.cfg.fishT) / DAY) : null;
     const wk = dias == null ? null : Math.floor(dias / 7) + 1;
@@ -152,7 +153,6 @@ export function VMod({ m, AL, T, Rr }: { m: string; AL: Alert[]; T: Task[]; Rr: 
     </main>
   </>);
 }
-import { Fragment as Frag } from "react";
 
 /* ===================== COMIDA ===================== */
 export function VComida({ Rr }: { Rr: Rules }) {
@@ -232,7 +232,7 @@ export function VFin({ Rr }: { Rr: Rules }) {
 /* ===================== PAINEL ===================== */
 export function VPainel({ AL, Rr }: { AL: Alert[]; Rr: Rules }) {
   const P = per(), S2 = (m: string, k: string) => [Rr.sum(m, k, P.a, P.b), Rr.sum(m, k, P.pa, P.pb)];
-  const h: React.ReactNode[] = []; const add = (e: string, nm: string, v: number[], u: string) => { if (v[0] || v[1]) h.push(<Cmp key={nm} e={e} nm={nm} a={v[0]} b={v[1]} u={u} P={P} />); };
+  const h: ReactNode[] = []; const add = (e: string, nm: string, v: number[], u: string) => { if (v[0] || v[1]) h.push(<Cmp key={nm} e={e} nm={nm} a={v[0]} b={v[1]} u={u} P={P} />); };
   if (Rr.has("galinhas")) {
     add("🥚", "Ovos de galinha", S2("galinhas", "ovos"), "ovos");
     const days: [number, number][] = []; for (let i = 6; i >= 0; i--) days.push([d0() - i * DAY, Rr.sum("galinhas", "ovos", d0() - i * DAY, d0() - (i - 1) * DAY)]); const mx = Math.max(1, ...days.map((d) => d[1]));
@@ -294,7 +294,7 @@ export function VZe() {
         : <div className="ze"><span className="av">🤠</span><div className="fala">{ui.ctx === "peixes" ? "Conte como estão os peixes." : "Bom dia! Vamos cuidar da nossa propriedade? Fale o que você fez ou pergunte."}</div></div>}
       {P ? (
         <div className="card" style={{ borderColor: "var(--folha)" }}>
-          {P.acts.map((a, i) => { const l = Rr.actLabel(a); return <div key={"a" + i} className="hist"><i>{Array.from(l.e).slice(0, 2).join("")}</i><b>{l.t}</b></div>; })}
+          {P.acts.map((a, i) => { const l = Rr.actLabel(a); return <div key={"a" + i} className="hist"><i>{l.e.slice(0, 4)}</i><b>{l.t}</b></div>; })}
           {P.fin.map((f, i) => { const c = FIN[f.tp as "in" | "out"].find((y) => y[0] === f.cat) || ["", "💵", "Outro"]; return <div key={"f" + i} className="hist"><i>{c[1]}</i><b>{(f.tp === "in" ? "Recebi " : "Gastei ") + money(f.val) + " · " + c[2]}</b></div>; })}
           <div className="g2"><button className="go" data-f="pend|1">✔ Guardar</button><button className="go alt" data-f="pend|0">✖ Não</button></div>
         </div>
@@ -390,7 +390,7 @@ export function VTec() {
   const rec: [string, number][] = [["Mortes de peixes", Rr.sum("peixes", "morte", m30)], ["Registros de praga", PLANT.reduce((s, m) => s + Rr.cnt(m, "praga", m30), 0)], ["Bomba parada", T0.ev.filter((e) => e.k === "bomba" && e.x === "ruim" && e.t >= m30).length], ["Água do tanque diferente ou ruim", T0.ev.filter((e) => e.k === "aguaq" && e.x !== "ok" && e.t >= m30).length], ["Perdas de colheita", PLANT.reduce((s, m) => s + Rr.sum(m, "perda", m30), 0)]];
   const tabs = [["ind", "Indicadores"], ["rec", "Visitas"], ["par", "Parâmetros"]];
   const f = (id: string, l: string, v: number | null | undefined) => <label key={id} htmlFor={id}>{l}<input id={id} type="number" min="0" defaultValue={v == null ? "" : v} /></label>;
-  let b: React.ReactNode = null;
+  let b: ReactNode = null;
   if (ui.tecTab === "ind") b = (<>
     <div className="card"><h3>Produção ({ui.per} dias)</h3><Seg /><div className="tw"><table><tbody><tr><th>Produto</th><th className="r">Qtd.</th><th>Un.</th></tr>{pr.length ? pr.map((p) => <tr key={p.k}><td>{p.e} {p.n}</td><td className="r">{p.q}</td><td>{p.u}</td></tr>) : <tr><td colSpan={3}>Sem registros</td></tr>}</tbody></table></div></div>
     <div className="card"><h3>Pendências de hoje</h3>{T.filter((t) => !t.done).length ? T.filter((t) => !t.done).map((t) => <div key={t.id} className="hist"><i>{t.e}</i><b>{t.n}</b></div>) : <p className="sm">Nenhuma.</p>}</div>
@@ -429,13 +429,13 @@ export function VTec() {
 
 /* ===================== ENTRADA ===================== */
 const GoogleG = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.730-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" /><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.930-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" /><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" /><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" /><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" /><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" /><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" /></svg>
 );
 export function VLogin() {
   ui.say = "Meu Sisteminha. Para os seus registros ficarem salvos, toque em entrar com Google ou entrar com e-mail. Se preferir, entre sem conta.";
   const L = ui.login, busy = ui.busy;
   const capa = (<><Logo /><h2>Meu Sisteminha</h2><p style={{ font: "800 18px var(--display)", color: "var(--agua)" }}>Agricultura Familiar Inteligente</p></>);
-  let body: React.ReactNode;
+  let body: ReactNode;
   if (busy && !L) body = <button className="go" disabled>🔐 Abrindo seus registros…</button>;
   else if (L === "email") body = (<>
     <label htmlFor="lemail" style={{ width: "100%", textAlign: "left" }}>📧 Seu e-mail<input id="lemail" type="email" autoComplete="email" inputMode="email" defaultValue={ui.loginMsg.includes("@") ? ui.loginMsg : ""} /></label>
@@ -468,7 +468,7 @@ export function VLogin() {
         {!L ? <p>Produzir, cuidar e acompanhar.<br />Tudo na palma da mão!</p> : null}
         {body}
         <button className="rd" data-f="ouvir" aria-label="Ouvir">🔊</button>
-        {!L ? <p className="fonte" style={{ textAlign: "left" }}>{capsReady ? "" : ""}Com a conta, tudo o que você registrar fica salvo e volta quando você abrir de novo, em qualquer aparelho. Sem conta, fica só neste aparelho.</p> : null}
+        {!L ? <p className="fonte" style={{ textAlign: "left" }}>Com a conta, tudo o que você registrar fica salvo e volta quando você abrir de novo, em qualquer aparelho. Sem conta, fica só neste aparelho.</p> : null}
       </div>
     </main>
   );
@@ -481,7 +481,7 @@ export function VOnb() {
   const Qs = ["", "Qual o tamanho do seu terreno?", "Você tem água?", "O que você tem ou quer ter?", "Quantas pessoas moram aí?", "O que você mais quer?"];
   ui.say = st ? Qs[st] : "Meu Sisteminha. Produzir, cuidar e acompanhar. Tudo na palma da mão! Toque em começar.";
   if (!st) return (<main key="onb0"><div className="capa"><Logo /><h2>Meu Sisteminha</h2><p style={{ font: "800 18px var(--display)", color: "var(--agua)" }}>Agricultura Familiar Inteligente</p><p>Produzir, cuidar e acompanhar.<br />Tudo na palma da mão!</p><button className="go" data-f="onbnext">▶ Começar</button><button className="rd" data-f="ouvir" aria-label="Ouvir">🔊</button></div></main>);
-  let b: React.ReactNode = null;
+  let b: ReactNode = null;
   if (st === 1) b = <div className="g3">{opt("size", "p", "🏡", "Quintal")}{opt("size", "m", "🏡🌳", "Sítio")}{opt("size", "g", "🏡🌳🌾", "Terra grande")}</div>;
   if (st === 2) b = (<><div className="g2">{opt("water", "s", "💧", "Sim")}{opt("water", "n", "🚫", "Não")}</div>{P.water === "n" ? <Fonte>Sem água fica difícil criar peixe. Converse com o técnico.</Fonte> : null}</>);
   if (st === 3) b = <div className="g3">{MOD_KEYS.map((m) => <button key={m} className={"big" + (S.mods.includes(m) ? " sel" : "")} data-f={"tmod|" + m}><i>{M[m].e}</i>{M[m].n}{S.mods.includes(m) ? " ✔" : ""}</button>)}</div>;
