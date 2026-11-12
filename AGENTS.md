@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (Meu Sisteminha)
+
+- The whole app is the single route `/` (`src/routes/index.tsx`) rendering `src/sisteminha/views/App.tsx`; screens switch through the store's `ui.s`, buttons dispatch through `data-f="action|arg"` to `F` in `store.ts`. Why: faithful port of the single-file spec app.
+- Rules, catalog and phrase parser (`catalog.ts`, `rules.ts`, `parse.ts`) are transliterations of the uploaded spec HTML; change them only together with the spec, and keep `src/sisteminha/sisteminha.test.ts` passing. Why: the spec file is the source of truth.
+- Data is local-first: the whole state lives in localStorage and `sync.ts` diffs it against a stored snapshot to push/pull Cloud tables. Screens never call the database directly (technician remote actions go through `sync.ts` helpers). Why: offline use with later sync.
+- Technician access exists only via `autorizacoes` + `pode_ver()`, which also requires `perfis.compartilhar = true`; never add policies that bypass it. Why: farmer must authorize each technician.
+- Offline: `vite-plugin-pwa` (generateSW) writes `sw.js` into `dist/client`; registration only in `src/sisteminha/pwa.ts`, which refuses preview/dev hosts. Why: preview must never get a service worker.
+- `tsconfig.json` has `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` and `exactOptionalPropertyTypes` off. Why: the ported dynamic lookup code relies on index access.
