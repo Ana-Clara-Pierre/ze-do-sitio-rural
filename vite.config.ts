@@ -8,11 +8,52 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [
+      VitePWA({
+        // O manifesto fica em public/manifest.webmanifest; o registro fica só em src/sisteminha/pwa.ts.
+        manifest: false,
+        injectRegister: null,
+        registerType: "autoUpdate",
+        filename: "sw.js",
+        strategies: "generateSW",
+        devOptions: { enabled: false },
+        // O site publicado serve os arquivos de dist/client; o service worker precisa ficar lá.
+        outDir: "dist/client",
+        workbox: {
+          globDirectory: "dist/client",
+          globPatterns: ["**/*.{js,css,woff2,png,svg,ico,webmanifest}"],
+          navigateFallback: null,
+          clientsClaim: true,
+          skipWaiting: true,
+          cleanupOutdatedCaches: true,
+          runtimeCaching: [
+            {
+              urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+              handler: "NetworkFirst",
+              options: { cacheName: "paginas", networkTimeoutSeconds: 4, expiration: { maxEntries: 10 } },
+            },
+            {
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/assets/"),
+              handler: "CacheFirst",
+              options: { cacheName: "arquivos", expiration: { maxEntries: 200 } },
+            },
+            {
+              urlPattern: ({ url }) => url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com",
+              handler: "StaleWhileRevalidate",
+              options: { cacheName: "fontes", expiration: { maxEntries: 20 } },
+            },
+          ],
+        },
+      }),
+    ],
   },
 });
