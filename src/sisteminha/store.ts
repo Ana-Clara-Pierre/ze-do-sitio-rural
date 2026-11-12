@@ -103,12 +103,12 @@ async function conectarConta() {
     const Rm = await sync.pullRemote(id);
     if (sync.remoteHasData(Rm)) {
       const base = fresh(); base.user = { tp: "conta", id };
-      const merged = sync.mergeRemote(base, Rm, sync.loadSnap("__nenhum__") && { uid: id, perfil: null, tabs: { registros: {}, financeiro: {}, plantios: {}, visitas: {}, recomendacoes: {} } });
+      const merged = sync.mergeRemote(base, Rm, sync.emptySnap(id));
       S = merged.S; S.user = { tp: "conta", id }; S.ts = Number(Rm.perfil?.atualizado_em) || Date.now();
       snap = merged.snap; sync.saveSnap(snap); saveLocal(); syncSt = "ok";
       msg = "Bem-vindo de volta! Seus registros foram carregados.";
     } else {
-      S.user = { tp: "conta", id }; snap = { uid: id, perfil: null, tabs: { registros: {}, financeiro: {}, plantios: {}, visitas: {}, recomendacoes: {} } };
+      S.user = { tp: "conta", id }; snap = sync.emptySnap(id);
       sync.saveSnap(snap); save(); msg = "Conta conectada. Seus registros vão ficar salvos.";
     }
     ui.pedidos = await sync.pedidosDoAgricultor(id).catch(() => []);

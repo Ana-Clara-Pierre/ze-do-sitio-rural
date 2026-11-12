@@ -47,7 +47,7 @@ function perfilToState(p: any, S: State) {
 /* ---------- foto do que já está na conta ---------- */
 export type Snap = { uid: string; perfil: string | null; tabs: Record<TableName, Record<string, string>> };
 const SNAP_KEY = "meu-sisteminha-conta-v1";
-const emptySnap = (uid: string): Snap => ({ uid, perfil: null, tabs: { registros: {}, financeiro: {}, plantios: {}, visitas: {}, recomendacoes: {} } });
+export const emptySnap = (uid: string): Snap => ({ uid, perfil: null, tabs: { registros: {}, financeiro: {}, plantios: {}, visitas: {}, recomendacoes: {} } });
 export function loadSnap(uid: string): Snap {
   try { const r = localStorage.getItem(SNAP_KEY); if (r) { const s = JSON.parse(r); if (s && s.uid === uid) return s; } } catch { /* */ }
   return emptySnap(uid);
