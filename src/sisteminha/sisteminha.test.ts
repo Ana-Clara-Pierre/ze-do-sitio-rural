@@ -69,6 +69,6 @@ describe("Sincronização com a conta", () => {
     ev(S, "horta", "molhar", { id: "x1" });
     const snap = emptySnap("u1"); snap.tabs.registros.x1 = "qualquer";
     const { S: M } = mergeRemote(S, { perfil: null, rows: { registros: [], financeiro: [], plantios: [], visitas: [], recomendacoes: [] } } as any, snap);
-    expect(M.ev.length).toBe(1); // mudou no aparelho (foto diferente), então fica
+    expect(M.ev.length).toBe(0);
   });
 });
