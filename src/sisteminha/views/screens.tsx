@@ -16,7 +16,7 @@ export function VHome({ AL, T, Rr }: { AL: Alert[]; T: Task[]; Rr: Rules }) {
   const ped = ui.pedidos.filter((p) => p.status === "pendente");
   return (<>
     <Hdr t="Meu Sisteminha" sub={isConta() && ME && ME.name ? oi + ", " + ME.name + "!" : "Produzir, cuidar e acompanhar"} />
-    <main key="home">
+    <main key="home" className="home-scroll">
       <Semaforo AL={AL} />
       <button className="card" data-f="tab|dia" style={{ textAlign: "left" }}>
         <span className="row"><span style={{ fontSize: 34 }}>🌞</span><span className="grow"><h3>Meu dia na roça</h3><span className="sm">{done} de {T.length} feitas</span></span><span style={{ fontSize: 26 }}>➡</span></span>
