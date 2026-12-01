@@ -15,6 +15,13 @@
       "when": 1794494333593,
       "tag": "0001_fechar_funcao_perfil",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796128600642,
+      "tag": "0002_safras_familia_relato_privacidade",
+      "breakpoints": true
     }
   ]
 }

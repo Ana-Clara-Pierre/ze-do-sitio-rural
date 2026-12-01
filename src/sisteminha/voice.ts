@@ -2,10 +2,15 @@
 type Listener = { onPartial: (t: string) => void; onFinal: (t: string) => void; onState: (listening: boolean) => void; onError: (e: string) => void };
 
 let voice: SpeechSynthesisVoice | null = null;
+export function chooseVoice(vs: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  const brazilian = vs.filter(v => v.lang.toLowerCase().replace('_','-') === 'pt-br');
+  const feminine = /luciana|francisca|maria|raquel|let[ií]cia|fernanda|helena|vit[oó]ria|female|feminina/i;
+  return brazilian.find(v => feminine.test(v.name)) || brazilian[0] || vs.find(v=>v.lang.toLowerCase().startsWith('pt')) || null;
+}
 function pickVoice() {
   try {
     const vs = window.speechSynthesis.getVoices();
-    voice = vs.find((v) => v.lang === "pt-BR") || vs.find((v) => v.lang.toLowerCase().startsWith("pt")) || null;
+    voice = chooseVoice(vs);
   } catch { voice = null; }
 }
 export function initVoices() {

@@ -11,7 +11,7 @@ export function num(s: string): number | null {
   return f ? t : null;
 }
 
-export type PAct = { m: string; k: string; q?: number | null; x?: string; c?: string; note?: string };
+export type PAct = { m: string; k: string; q?: number | null; x?: string; c?: string; note?: string; measure?: string; householdQ?: number };
 export type PFin = { tp: "in" | "out"; cat: string; val: number };
 export type Parsed = { acts: PAct[]; fin: PFin[]; ans: string | null; note: string | null; free?: string | null };
 
@@ -40,9 +40,10 @@ export function parse(text: string, cm: string | null, has: (m: string) => boole
     const mv = g.match(/((?:\d+[.,]?\d*)|(?:[a-z]+(?: [a-z]+)?)) (?:reais|real|conto)/), val = mv ? num(mv[1]) : null;
     if (/vendi/.test(g) && val) { const cat = /ovo/.test(g) ? "ovos" : /peixe|tilapia/.test(g) ? "peixes" : /galinh|frango/.test(g) ? "aves" : cr ? (cr.m === "pomar" ? "frutas" : "verduras") : "outro"; R.fin.push({ tp: "in", cat, val }); lastV = null; return; }
     if (/(gastei|comprei|paguei)/.test(g) && val) { const cat = /racao/.test(g) ? "racao" : /semente|muda/.test(g) ? "sementes" : /alevino/.test(g) ? "alevinos" : /luz|energia/.test(g) ? "luz" : /conserto|bomba/.test(g) ? "conserto" : "outro"; R.fin.push({ tp: "out", cat, val }); lastV = null; return; }
-    if (/((dei|coloquei|botei|pus).*(comida|racao|milho|comer))|alimentei|tratei/.test(g)) { lastV = "racao"; (an.length ? an : []).forEach((m) => push(m, "racao")); if (!an.length && cm && act(cm, "racao")) push(cm, "racao"); return; }
+    if (/acabou.*racao/.test(g)) { push(an[0] || cm || "peixes", "sem_racao"); return; }
+    if (/((dei|coloquei|botei|pus).*(comida|racao|milho|comer))|alimentei|tratei/.test(g)) { lastV = "racao"; (an.length ? an : []).forEach((m) => push(m, "racao", /lata/.test(g) && q != null ? {measure:"lata",householdQ:q,q} : {})); if (!an.length && cm && act(cm, "racao")) push(cm, "racao", /lata/.test(g) && q != null ? {measure:"lata",householdQ:q,q} : {}); return; }
     if (/ovo/.test(g) && (q != null || /colhi|peguei|catei|juntei|apanhei|tirei|coletei/.test(g))) { push(an.includes("codornas") || (!has("galinhas") && has("codornas")) ? "codornas" : "galinhas", "ovos", { q: q || null }); lastV = null; return; }
-    if (/molhei|reguei|aguei|irriguei/.test(g)) { push(cr ? cr.m : pm(g), "molhar"); lastV = null; return; }
+    if (/molhei|reguei|aguei|irriguei/.test(g)) { push(cr ? cr.m : pm(g), "molhar", /regador/.test(g) && q != null ? {measure:"regador",householdQ:q,q} : {}); lastV = null; return; }
     if (/morre/.test(g) && (an.includes("peixes") || cm === "peixes")) { push("peixes", "morte", { q: q || 1 }); return; }
     if (/(pesquei|despesca)|((tirei|peguei).*peixe)/.test(g)) { push("peixes", "despesca", { q: q || null }); return; }
     if (/colhi|apanhei|tirei|arranquei/.test(g) && cr) { push(cr.m, "colher", { c: cr.id, q: q || null }); return; }
@@ -51,13 +52,14 @@ export function parse(text: string, cm: string | null, has: (m: string) => boole
     if (/(revirei|revolvi|mexi|virei).*(compost|pilha|monte)/.test(g)) { push("compost", "revolver"); return; }
     if (/bomba.*(parou|quebrou|pifou|nao funciona|nao liga)/.test(g)) { push(has("peixes") ? "peixes" : "agua", "bomba", { x: "ruim" }); return; }
     if (/\bcal\b|gesso/.test(g)) { push("peixes", "cal"); return; }
+    if (/agua.*(suja|turva)/.test(g)) { push("peixes", "aguaq", {x:/suja/.test(g)?"ruim":"at"}); return; }
     if (/limpei.*(sedimentador|balde|filtro)/.test(g)) { push("peixes", "sed"); return; }
     if (/praga|lagarta|pulgao|formiga/.test(g)) { push(cr ? cr.m : pm(g), "praga"); return; }
     if (an.includes("peixes") || cm === "peixes") {
       if (/boquej|flor da agua|parad|nao com|sem comer|machucad|ferida|mancha|doente|estranh|torto|triste/.test(g)) { push("peixes", "obs", { x: "at", note: text }); return; }
       if (/\bbem\b|saudave|espert|comendo|normal|bonit|otimo/.test(g)) { push("peixes", "obs", { x: "ok", note: text }); return; }
     }
-    if (an.length && lastV === "racao") { an.forEach((m) => push(m, "racao")); return; }
+    if (an.length && lastV === "racao") { an.forEach((m) => push(m, "racao", /lata/.test(g) && q != null ? {measure:"lata",householdQ:q,q} : {})); return; }
   });
   return R;
 }

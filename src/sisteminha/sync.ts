@@ -16,14 +16,14 @@ const OWNER: Record<TableName, string> = { registros: "user_id", financeiro: "us
 
 /* ---------- conversões aparelho <-> conta ---------- */
 const toRow: Record<TableName, (o: any, uid: string) => any> = {
-  registros: (e: Ev, uid) => ({ id: e.id, user_id: uid, data: iso(e.t), modulo: e.m, acao: e.k, quantidade: nn(e.q), opcao: nn(e.x), cultura: nn(e.c), nota: nn(e.note), origem: e.src || "toque" }),
+  registros: (e: Ev, uid) => ({ id: e.id, user_id: uid, data: iso(e.t), modulo: e.m, acao: e.k, quantidade: nn(e.q), opcao: nn(e.x), cultura: nn(e.c), nota: nn(e.note), origem: e.src || "toque", medida: nn(e.measure), quantidade_caseira: nn(e.householdQ) }),
   financeiro: (f: Fin, uid) => ({ id: f.id, user_id: uid, data: iso(f.t), tipo: f.tp, categoria: f.cat, valor: f.val, origem: f.src || "toque" }),
   plantios: (p: Plant, uid) => ({ id: p.id, user_id: uid, modulo: p.m, cultura: p.c, data: iso(p.t), fase: p.st || 0 }),
   visitas: (v: Visit, uid) => ({ id: v.id, agricultor_id: uid, autor_id: v.autor || uid, data: iso(v.t), texto: v.txt }),
   recomendacoes: (r: Rec, uid) => ({ id: r.id, agricultor_id: uid, autor_id: r.autor || uid, data: iso(r.t), modulo: r.m, texto: r.txt, entendido: !!r.ok }),
 };
 const toLocal: Record<TableName, (r: any) => any> = {
-  registros: (r): Ev => ({ id: r.id, t: ms(r.data), m: r.modulo, k: r.acao, src: r.origem, q: r.quantidade == null ? null : Number(r.quantidade), x: r.opcao, c: r.cultura, note: r.nota }),
+  registros: (r): Ev => ({ id: r.id, t: ms(r.data), m: r.modulo, k: r.acao, src: r.origem, q: r.quantidade == null ? null : Number(r.quantidade), x: r.opcao, c: r.cultura, note: r.nota, measure: r.medida, householdQ: r.quantidade_caseira == null ? null : Number(r.quantidade_caseira) }),
   financeiro: (r): Fin => ({ id: r.id, t: ms(r.data), tp: r.tipo, cat: r.categoria, val: Number(r.valor), src: r.origem }),
   plantios: (r): Plant => ({ id: r.id, m: r.modulo, c: r.cultura, t: ms(r.data), st: r.fase || 0 }),
   visitas: (r): Visit => ({ id: r.id, t: ms(r.data), txt: r.texto, autor: r.autor_id }),
@@ -34,19 +34,19 @@ const keyOf = (tb: TableName, o: any, uid: string) => JSON.stringify(toRow[tb](o
 function perfilRow(S: State, uid: string) {
   return {
     user_id: uid, propriedade: S.prof || {}, modulos: S.mods, parametros: S.cfg as any, modo_facil: !!S.easy, som_desligado: !!S.mute,
-    compartilhar: !!S.share, cadastro_etapa: S.onb, avisos_resolvidos: S.ack || {}, pilha: S.pile, inicio: iso(S.t0),
+    compartilhar: true, financeiro_publico: !!S.financeShare, cadastro_etapa: S.onb, avisos_resolvidos: S.ack || {}, pilha: S.pile, inicio: iso(S.t0),
   };
 }
 const perfilKey = (S: State, uid: string) => JSON.stringify(perfilRow(S, uid));
 function perfilToState(p: any, S: State) {
   S.prof = p.propriedade || {}; S.mods = p.modulos || []; S.cfg = Object.assign(defaultCfg(), p.parametros || {});
-  S.easy = p.modo_facil !== false; S.mute = !!p.som_desligado; S.share = !!p.compartilhar; S.onb = p.cadastro_etapa || 0;
+  S.easy = true; S.mute = !!p.som_desligado; S.share = true; S.financeShare = !!p.financeiro_publico; S.onb = p.cadastro_etapa || 0;
   S.ack = p.avisos_resolvidos || {}; S.pile = p.pilha || null; S.t0 = p.inicio ? ms(p.inicio) : S.t0;
 }
 
 /* ---------- foto do que já está na conta ---------- */
 export type Snap = { uid: string; perfil: string | null; tabs: Record<TableName, Record<string, string>> };
-const SNAP_KEY = "meu-sisteminha-conta-v1";
+const SNAP_KEY = "safras-v1-conta";
 export const emptySnap = (uid: string): Snap => ({ uid, perfil: null, tabs: { registros: {}, financeiro: {}, plantios: {}, visitas: {}, recomendacoes: {} } });
 export function loadSnap(uid: string): Snap {
   try { const r = localStorage.getItem(SNAP_KEY); if (r) { const s = JSON.parse(r); if (s && s.uid === uid) return s; } } catch { /* */ }
@@ -95,6 +95,7 @@ export function mergeRemote(S: State, R: Remote, snap: Snap): { S: State; snap: 
     for (const r of R.rows[tb]) {
       const ro = toLocal[tb](r), k = keyOf(tb, ro, uid), l = local.get(ro.id);
       ns.tabs[tb][ro.id] = k; seen.add(ro.id);
+      if (!l && snap.tabs[tb][ro.id] !== undefined) continue;
       if (l && keyOf(tb, l, uid) !== snap.tabs[tb][ro.id]) out.push(l); else out.push(ro);
     }
     for (const [id, l] of local) { if (seen.has(id)) continue; if (snap.tabs[tb][id] === undefined) out.push(l); }
@@ -164,8 +165,7 @@ export async function souTecnico(uid: string): Promise<boolean> {
   return !!(data && data.length);
 }
 export async function ativarTecnico(uid: string) {
-  const { error } = await db.from("user_roles").insert({ user_id: uid, role: "tecnico" });
-  if (error && !String(error.message).includes("duplicate")) throw error;
+  if (!await souTecnico(uid)) throw new Error('Seu acesso precisa ser liberado pela instituição.');
 }
 export async function pedirAcesso(email: string) {
   const { error } = await db.rpc("solicitar_acesso", { _email: email });
@@ -206,3 +206,24 @@ export async function tecParametros(agricultorId: string, cfg: any) {
   const { error } = await db.rpc("definir_parametros", { _agricultor: agricultorId, _parametros: cfg });
   if (error) throw error;
 }
+export async function familyOwner(userId: string): Promise<string> {
+  const {data,error}=await db.from('familia_membros').select('agricultor_id,aprovado').eq('member_id',userId).maybeSingle();
+  if(error) throw error;
+  return data?.aprovado ? data.agricultor_id : userId;
+}
+export async function familyMembers(owner:string) {
+  const {data,error}=await db.from('familia_membros').select('*').eq('agricultor_id',owner);
+  if(error) throw error;return data || [];
+}
+export async function familyCode() { const {data,error}=await db.rpc('gerar_codigo_familia');if(error) throw error;return String(data); }
+export async function familyRequest(code:string) { const {data,error}=await db.rpc('pedir_vinculo_familia',{_codigo:code});if(error) throw error;return data===true; }
+export async function familyApprove(member:string,approve:boolean) { const {error}=await db.rpc('confirmar_familiar',{_membro:member,_aprovar:approve});if(error) throw error; }
+export async function fieldReports(owner:string) {
+  const {data,error}=await db.from('relatos_campo').select('*').eq('agricultor_id',owner).order('data',{ascending:false});if(error) throw error;
+  return Promise.all((data || []).map(async (r:any)=> {
+    const photo=r.foto_path ? await supabase.storage.from('safras-relatos').createSignedUrl(r.foto_path,3600) : null;
+    const audio=r.audio_path ? await supabase.storage.from('safras-relatos').createSignedUrl(r.audio_path,3600) : null;
+    return {...r,photo:photo?.data?.signedUrl,audio:audio?.data?.signedUrl};
+  }));
+}
+export async function reviewedReport(id:string) { const {error}=await db.from('relatos_campo').update({avaliado:true}).eq('id',id);if(error) throw error; }

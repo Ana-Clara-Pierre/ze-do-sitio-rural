@@ -25,6 +25,7 @@ export type Database = {
           tecnico_nome: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agricultor_email?: string | null
           agricultor_id: string
@@ -47,6 +48,82 @@ export type Database = {
         }
         Relationships: []
       }
+      familia_convites: {
+        Row: {
+          agricultor_id: string
+          codigo_hash: string
+          expires_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agricultor_id: string
+          codigo_hash: string
+          expires_at: string
+        }
+        Update: {
+          agricultor_id?: string
+          codigo_hash?: string
+          expires_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "familia_convites_agricultor_id_fkey"
+            columns: ["agricultor_id"]
+            isOneToOne: true
+            referencedRelation: "perfis"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      familia_membros: {
+        Row: {
+          agricultor_id: string
+          aprovado: boolean
+          created_at: string
+          member_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agricultor_id: string
+          aprovado?: boolean
+          created_at?: string
+          member_id: string
+        }
+        Update: {
+          agricultor_id?: string
+          aprovado?: boolean
+          created_at?: string
+          member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "familia_membros_agricultor_id_fkey"
+            columns: ["agricultor_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      familia_tentativas: {
+        Row: {
+          inicio: string
+          tentativas: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          inicio?: string
+          tentativas?: number
+          user_id: string
+        }
+        Update: {
+          inicio?: string
+          tentativas?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       financeiro: {
         Row: {
           categoria: string
@@ -58,6 +135,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           created_at?: string
@@ -83,51 +161,55 @@ export type Database = {
       perfis: {
         Row: {
           atualizado_em: number
-          avisos_resolvidos: Json
+          avisos_resolvidos: NonNullable<Json>
           cadastro_etapa: number
           compartilhar: boolean
           created_at: string
+          financeiro_publico: boolean
           inicio: string
           modo_facil: boolean
           modulos: string[]
           nome: string | null
-          parametros: Json
+          parametros: NonNullable<Json>
           pilha: Json | null
-          propriedade: Json
+          propriedade: NonNullable<Json>
           som_desligado: boolean
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: number
-          avisos_resolvidos?: Json
+          avisos_resolvidos?: NonNullable<Json>
           cadastro_etapa?: number
           compartilhar?: boolean
           created_at?: string
+          financeiro_publico?: boolean
           inicio?: string
           modo_facil?: boolean
           modulos?: string[]
           nome?: string | null
-          parametros?: Json
+          parametros?: NonNullable<Json>
           pilha?: Json | null
-          propriedade?: Json
+          propriedade?: NonNullable<Json>
           som_desligado?: boolean
           updated_at?: string
           user_id: string
         }
         Update: {
           atualizado_em?: number
-          avisos_resolvidos?: Json
+          avisos_resolvidos?: NonNullable<Json>
           cadastro_etapa?: number
           compartilhar?: boolean
           created_at?: string
+          financeiro_publico?: boolean
           inicio?: string
           modo_facil?: boolean
           modulos?: string[]
           nome?: string | null
-          parametros?: Json
+          parametros?: NonNullable<Json>
           pilha?: Json | null
-          propriedade?: Json
+          propriedade?: NonNullable<Json>
           som_desligado?: boolean
           updated_at?: string
           user_id?: string
@@ -144,6 +226,7 @@ export type Database = {
           modulo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cultura: string
@@ -175,6 +258,7 @@ export type Database = {
           modulo: string
           texto: string
         }
+        ComputedFields: never
         Insert: {
           agricultor_id: string
           autor_id: string
@@ -204,24 +288,29 @@ export type Database = {
           cultura: string | null
           data: string
           id: string
+          medida: string | null
           modulo: string
           nota: string | null
           opcao: string | null
           origem: string
           quantidade: number | null
+          quantidade_caseira: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
           cultura?: string | null
           data: string
           id: string
+          medida?: string | null
           modulo: string
           nota?: string | null
           opcao?: string | null
           origem?: string
           quantidade?: number | null
+          quantidade_caseira?: number | null
           user_id: string
         }
         Update: {
@@ -230,12 +319,48 @@ export type Database = {
           cultura?: string | null
           data?: string
           id?: string
+          medida?: string | null
           modulo?: string
           nota?: string | null
           opcao?: string | null
           origem?: string
           quantidade?: number | null
+          quantidade_caseira?: number | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      relatos_campo: {
+        Row: {
+          agricultor_id: string
+          audio_path: string | null
+          audio_segundos: number
+          avaliado: boolean
+          data: string
+          foto_path: string | null
+          id: string
+          modulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          agricultor_id: string
+          audio_path?: string | null
+          audio_segundos?: number
+          avaliado?: boolean
+          data: string
+          foto_path?: string | null
+          id: string
+          modulo: string
+        }
+        Update: {
+          agricultor_id?: string
+          audio_path?: string | null
+          audio_segundos?: number
+          avaliado?: boolean
+          data?: string
+          foto_path?: string | null
+          id?: string
+          modulo?: string
         }
         Relationships: []
       }
@@ -246,6 +371,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -269,6 +395,7 @@ export type Database = {
           id: string
           texto: string
         }
+        ComputedFields: never
         Insert: {
           agricultor_id: string
           autor_id: string
@@ -292,9 +419,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirmar_familiar: {
+        Args: { _aprovar: boolean; _membro: string }
+        Returns: undefined
+      }
+      da_familia: { Args: { _agricultor: string }; Returns: boolean }
       definir_parametros: {
         Args: { _agricultor: string; _parametros: Json }
         Returns: undefined
+      }
+      gerar_codigo_familia: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       has_role: {
         Args: {
@@ -303,7 +439,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      pedir_vinculo_familia: { Args: { _codigo: string }; Returns: boolean }
       pode_ver: { Args: { _agricultor: string }; Returns: boolean }
+      pode_ver_financeiro: { Args: { _agricultor: string }; Returns: boolean }
       solicitar_acesso: { Args: { _email: string }; Returns: undefined }
     }
     Enums: {
